@@ -1,0 +1,362 @@
+[
+  {
+    "article_id": "KB-001",
+    "title": "Creating and Configuring Alerts",
+    "topic": "alerts",
+    "summary": "How to create an alert, choose a metric, configure a threshold, and set notification options.",
+    "content": "To create an alert, first select the metric or event that should be monitored. Define the condition that triggers the alert, such as a value rising above or falling below a threshold. Confirm the evaluation period and notification destination before saving the alert. After creation, review the alert configuration and verify that the monitored metric is receiving recent data. If the alert does not behave as expected, confirm that the threshold, comparison operator, and notification settings match the intended requirement.",
+    "tags": [
+      "alerts",
+      "create alert",
+      "threshold",
+      "metric",
+      "notification",
+      "alert configuration"
+    ]
+  },
+  {
+    "article_id": "KB-002",
+    "title": "Troubleshooting Alerts That Are Not Firing",
+    "topic": "alerts",
+    "summary": "Troubleshooting steps for alerts that do not trigger when their configured conditions appear to be met.",
+    "content": "If an alert is not firing, confirm that the alert is enabled and that its monitored metric is receiving current data. Review the threshold value, comparison operator, and evaluation period to make sure the trigger condition is correct. Check whether the underlying dashboard, connector, or data source has delayed or missing data. Verify that notification settings are configured correctly. If the metric has not actually crossed the configured threshold during the evaluation period, the alert will not trigger.",
+    "tags": [
+      "alerts",
+      "alert not firing",
+      "threshold",
+      "missing alert",
+      "notification",
+      "metric data"
+    ]
+  },
+  {
+    "article_id": "KB-003",
+    "title": "Managing Duplicate or Unwanted Alerts",
+    "topic": "alerts",
+    "summary": "How to reduce duplicate notifications, disable unnecessary alerts, and adjust alert conditions.",
+    "content": "If you receive duplicate or unnecessary alert notifications, review the active alerts that monitor the same metric or condition. Disable alerts that are no longer required and remove duplicate configurations when appropriate. If an alert fires too frequently, adjust its threshold or evaluation period so that short-lived changes do not generate unnecessary notifications. Also verify notification destinations to ensure the same alert is not being sent through multiple channels unintentionally. Keep only the alert rules that are needed for current monitoring requirements.",
+    "tags": [
+      "alerts",
+      "duplicate alerts",
+      "unwanted notifications",
+      "disable alert",
+      "alert frequency",
+      "notification settings"
+    ]
+  },
+    {
+    "article_id": "KB-004",
+    "title": "Troubleshooting Incorrect Attribution Results",
+    "topic": "attribution",
+    "summary": "Troubleshooting steps for conversions that appear under the wrong campaign, source, or marketing channel.",
+    "content": "If attribution results appear incorrect, first confirm that the expected campaign and source data are available for the selected reporting period. Review the attribution model and date range used by the report. Check whether campaign parameters and tracking information are being captured consistently across the relevant traffic sources. Compare the affected conversions with the underlying source data to identify when the discrepancy begins. If the attribution data depends on an external connector, confirm that the connector is active and that recent synchronization has completed successfully.",
+    "tags": [
+      "attribution",
+      "incorrect attribution",
+      "campaign",
+      "conversion",
+      "marketing channel",
+      "source"
+    ]
+  },
+  {
+    "article_id": "KB-005",
+    "title": "Troubleshooting GA4 Attribution Data",
+    "topic": "attribution",
+    "summary": "Steps for investigating missing, delayed, or unexpected attribution data coming from GA4.",
+    "content": "When GA4 attribution data is missing or appears outdated, verify that the GA4 connector is connected and authorized. Check the most recent successful synchronization and confirm that the required GA4 properties are available to the connected account. Review the reporting date range because recently collected data may not yet be reflected in all reports. If only specific campaigns or conversions are missing, compare the affected records with the source data in GA4. Reconnect the integration if authorization has expired or synchronization continues to fail.",
+    "tags": [
+      "attribution",
+      "GA4",
+      "google analytics",
+      "missing data",
+      "stale data",
+      "connector"
+    ]
+  },
+  {
+    "article_id": "KB-006",
+    "title": "Understanding Attribution Reporting Differences",
+    "topic": "attribution",
+    "summary": "Explains why attribution numbers can differ between reports, dashboards, and external analytics platforms.",
+    "content": "Attribution totals may differ between reports or analytics platforms because they can use different attribution models, date ranges, conversion windows, filters, or data refresh schedules. First confirm that the compared reports use the same reporting period and filters. Then verify whether both systems apply the same attribution methodology and conversion definitions. Differences can also occur when one source has more recent data than another. When investigating a discrepancy, compare a small set of individual conversions before comparing aggregate totals so that the source of the difference is easier to identify.",
+    "tags": [
+      "attribution",
+      "reporting differences",
+      "analytics",
+      "conversion window",
+      "attribution model",
+      "data discrepancy"
+    ]
+  },
+  {
+    "article_id": "KB-007",
+    "title": "Resolving Duplicate Subscription Charges",
+    "topic": "billing",
+    "summary": "Steps for investigating duplicate subscription charges and gathering the information needed for billing support.",
+    "content": "If a subscription appears to have been charged more than once, first review the billing history and confirm whether the transactions have the same amount, date, and billing period. Check whether one of the transactions is still pending, because temporary authorization charges may disappear automatically depending on the payment provider. Confirm that the organization does not have multiple subscriptions or workspaces billed separately. If the duplicate charge remains after verification, collect the invoice numbers, transaction dates, charged amounts, and account details needed for the billing team to investigate the issue.",
+    "tags": [
+      "billing",
+      "duplicate charge",
+      "charged twice",
+      "subscription",
+      "payment",
+      "invoice"
+    ]
+  },
+  {
+    "article_id": "KB-008",
+    "title": "Finding and Downloading Invoices",
+    "topic": "billing",
+    "summary": "How to locate billing history and download invoice copies for previous subscription charges.",
+    "content": "To find an invoice, open the billing or subscription section for the relevant workspace and review the billing history. Locate the transaction for the required billing period and open its invoice details. If invoice download is available, save the invoice from the billing history page. Make sure you are viewing the correct workspace if the account manages more than one workspace or subscription. If an expected invoice is missing, verify the billing period and account permissions before contacting billing support.",
+    "tags": [
+      "billing",
+      "invoice",
+      "download invoice",
+      "billing history",
+      "invoice copy",
+      "subscription"
+    ]
+  },
+  {
+    "article_id": "KB-009",
+    "title": "Managing Subscription Plans and Billing Changes",
+    "topic": "billing",
+    "summary": "Guidance for subscription upgrades, downgrades, cancellations, and other billing-related account changes.",
+    "content": "Subscription changes should be made from the billing or plan-management section of the appropriate workspace. Before upgrading or downgrading, review the selected plan, billing cycle, included features, and effective date of the change. For cancellations, confirm whether access continues until the end of the current billing period and review any applicable billing information shown before confirming the cancellation. Users must have the required billing or administrative permissions to change subscription settings. If a plan change cannot be completed, verify account permissions and payment information before requesting assistance.",
+    "tags": [
+      "billing",
+      "subscription",
+      "upgrade",
+      "downgrade",
+      "cancel subscription",
+      "plan change"
+    ]
+  },
+    {
+    "article_id": "KB-010",
+    "title": "Reconnecting an Expired or Disconnected Integration",
+    "topic": "connectors",
+    "summary": "Steps for restoring an integration when authorization has expired or the connector has become disconnected.",
+    "content": "If an integration becomes disconnected, first check its connection status and look for an authorization or authentication error. Start the reconnect or reauthorize process from the connector settings and sign in with an account that has the required permissions for the external service. Review any requested access permissions before completing authorization. After reconnecting, verify that the connector reports an active status and confirm that a new synchronization can run successfully. If reconnection repeatedly fails, confirm that the external account is still active and that access has not been revoked by an administrator.",
+    "tags": [
+      "connectors",
+      "reconnect",
+      "reauthorize",
+      "expired authorization",
+      "authentication",
+      "disconnected integration"
+    ]
+  },
+  {
+    "article_id": "KB-011",
+    "title": "Troubleshooting Connector Data Synchronization",
+    "topic": "connectors",
+    "summary": "Troubleshooting steps for integrations that stop syncing or provide stale, delayed, or missing data.",
+    "content": "When a connector stops synchronizing data, first confirm that the integration is connected and that its authorization has not expired. Check the time of the most recent successful synchronization and review any available sync errors. Verify that the external data source is accessible and that the connected account still has permission to read the required data. If the connector is active but the data remains stale, retry synchronization when that option is available and allow the expected processing time to complete. Reauthorize the integration if authentication errors continue.",
+    "tags": [
+      "connectors",
+      "data synchronization",
+      "sync failed",
+      "stale data",
+      "missing data",
+      "integration"
+    ]
+  },
+  {
+    "article_id": "KB-012",
+    "title": "Setting Up a New Integration",
+    "topic": "connectors",
+    "summary": "Guidance for connecting a supported external service and completing the initial integration setup.",
+    "content": "To set up a new integration, open the connector or integration settings and select the external service you want to connect. Start the authorization process and sign in to the external service using an account with the required access permissions. Review and approve the requested permissions, then complete any connector-specific configuration such as selecting an account, property, workspace, or data source. After setup, verify that the connector status is active and confirm that the first synchronization completes successfully before relying on the imported data.",
+    "tags": [
+      "connectors",
+      "new integration",
+      "setup connector",
+      "authorization",
+      "external service",
+      "connect account"
+    ]
+  },
+    {
+    "article_id": "KB-013",
+    "title": "Troubleshooting Blank or Empty Dashboards",
+    "topic": "dashboards",
+    "summary": "Troubleshooting steps for dashboards where charts, widgets, or metrics fail to display.",
+    "content": "If a dashboard appears blank or does not display expected charts and metrics, first refresh the page and confirm that the selected date range contains available data. Check whether the underlying connectors or data sources are connected and have completed recent synchronizations. Verify that dashboard filters are not excluding all available records. Review workspace permissions to confirm that the user has access to the required dashboard and data sources. If only one widget is blank, inspect that widget's metric, filters, and configuration separately before troubleshooting the entire dashboard.",
+    "tags": [
+      "dashboards",
+      "blank dashboard",
+      "empty dashboard",
+      "charts not loading",
+      "missing metrics",
+      "widgets"
+    ]
+  },
+  {
+    "article_id": "KB-014",
+    "title": "Troubleshooting Stale Dashboard Data",
+    "topic": "dashboards",
+    "summary": "Steps for investigating dashboards that load correctly but display outdated or delayed information.",
+    "content": "When a dashboard shows outdated data, first check the most recent successful synchronization time for the underlying connector or data source. Confirm that the source system itself contains newer data and verify that the dashboard date range includes the expected period. Review any known ingestion or processing delay before assuming synchronization has failed. If the data source has not refreshed successfully, investigate the connector status and authentication. After synchronization completes, refresh the dashboard and confirm whether the displayed metrics have been updated.",
+    "tags": [
+      "dashboards",
+      "stale data",
+      "outdated dashboard",
+      "data refresh",
+      "sync delay",
+      "dashboard metrics"
+    ]
+  },
+  {
+    "article_id": "KB-015",
+    "title": "Managing Dashboard Widgets and Configuration",
+    "topic": "dashboards",
+    "summary": "Guidance for adding, editing, removing, and configuring dashboard widgets and display settings.",
+    "content": "Dashboard widgets can be configured to display specific metrics, dimensions, filters, and reporting periods. When adding or editing a widget, select the required data source and metric, then review filters and visualization settings before saving the changes. If a widget displays unexpected information, verify its metric definition, date range, and applied filters. Remove widgets that are no longer needed and keep dashboard layouts focused on relevant information. Users must also have sufficient workspace permissions to modify shared dashboards or their configuration.",
+    "tags": [
+      "dashboards",
+      "dashboard widget",
+      "configure widget",
+      "dashboard settings",
+      "filters",
+      "metrics"
+    ]
+  },
+    {
+    "article_id": "KB-016",
+    "title": "Configuring Northstar Metrics",
+    "topic": "northstar",
+    "summary": "Guidance for selecting, configuring, and maintaining Northstar metrics used to track key business outcomes.",
+    "content": "When configuring a Northstar metric, first identify the business outcome that should be tracked and select the data source that provides the required information. Define the metric calculation carefully and confirm that any filters, dimensions, or reporting periods match the intended business definition. Review the historical values after configuration to make sure the metric behaves as expected. If the metric appears inconsistent, verify the selected data source, calculation logic, filters, and date range before making additional changes.",
+    "tags": [
+      "northstar",
+      "northstar metric",
+      "metric configuration",
+      "business metric",
+      "data source",
+      "metric setup"
+    ]
+  },
+  {
+    "article_id": "KB-017",
+    "title": "Troubleshooting Northstar Data",
+    "topic": "northstar",
+    "summary": "Troubleshooting steps for missing, delayed, incorrect, or unexpected Northstar metric data.",
+    "content": "If a Northstar metric shows missing or unexpected values, first confirm that its underlying data source contains recent data. Check the most recent synchronization status and verify that the metric's date range, filters, and calculation settings are correct. Compare the displayed value with a small sample of source records to determine whether the issue comes from source data or metric configuration. If the data is delayed, allow the expected processing period and then refresh the metric. Investigate connector or authorization problems if the underlying data source has stopped updating.",
+    "tags": [
+      "northstar",
+      "missing data",
+      "incorrect metric",
+      "stale data",
+      "northstar data",
+      "metric troubleshooting"
+    ]
+  },
+  {
+    "article_id": "KB-018",
+    "title": "Managing Northstar Access and Configuration",
+    "topic": "northstar",
+    "summary": "Guidance for Northstar access, permissions, setup, and configuration-related issues.",
+    "content": "If a user cannot access or modify Northstar settings, first verify that the user belongs to the correct workspace and has the required role or permissions. Confirm that the Northstar feature is available for the workspace and that the expected data sources are connected. Users with limited permissions may be able to view metrics without changing their configuration. If configuration options are missing, review workspace roles and feature access before troubleshooting the metric itself. After permission changes, have the user reload the workspace and verify access again.",
+    "tags": [
+      "northstar",
+      "permissions",
+      "access",
+      "workspace",
+      "northstar configuration",
+      "roles"
+    ]
+  },
+    {
+    "article_id": "KB-019",
+    "title": "Creating and Scheduling Reports",
+    "topic": "reports",
+    "summary": "Guidance for creating reports, configuring recurring schedules, and selecting report delivery settings.",
+    "content": "To create a report, select the required data source, metrics, dimensions, filters, and reporting period. Review the report output before saving it to confirm that it contains the expected information. To schedule recurring delivery, choose the required frequency, delivery time, recipients, and output format. Make sure recipient addresses and workspace permissions are correct before enabling the schedule. After scheduling the report, verify that the schedule is active and review the first delivered report to confirm that the configuration is working as intended.",
+    "tags": [
+      "reports",
+      "schedule report",
+      "create report",
+      "recurring report",
+      "report delivery",
+      "report configuration"
+    ]
+  },
+  {
+    "article_id": "KB-020",
+    "title": "Troubleshooting Incorrect Report Data",
+    "topic": "reports",
+    "summary": "Troubleshooting steps for reports that contain incorrect, unexpected, or inconsistent numbers.",
+    "content": "If a report contains incorrect or unexpected values, first confirm that the reporting period, filters, metrics, and dimensions match the intended analysis. Compare the report with the underlying dashboard or source data using the same date range and filters. Check whether the connected data source has completed its latest synchronization. Differences may also occur when reports use different metric definitions or aggregation settings. If only part of the report is incorrect, isolate the affected metric or dimension and compare a small sample of source records to identify where the discrepancy begins.",
+    "tags": [
+      "reports",
+      "incorrect report",
+      "wrong numbers",
+      "data discrepancy",
+      "report metrics",
+      "report filters"
+    ]
+  },
+  {
+    "article_id": "KB-021",
+    "title": "Troubleshooting Scheduled Report Delivery",
+    "topic": "reports",
+    "summary": "Steps for investigating scheduled reports that are delayed, missing, or not delivered to expected recipients.",
+    "content": "If a scheduled report is not delivered, first confirm that the report schedule is enabled and that the expected delivery time and frequency are configured correctly. Verify the recipient addresses and confirm that recipients still have access where required. Check whether the report can be generated manually and whether its underlying data sources are available. Review any delivery or report-generation errors if they are available. If the report is delayed, allow for normal processing time and confirm that the schedule uses the expected time zone before changing the configuration.",
+    "tags": [
+      "reports",
+      "scheduled report",
+      "missing report",
+      "report delivery",
+      "report email",
+      "delivery schedule"
+    ]
+  },
+    {
+    "article_id": "KB-022",
+    "title": "Inviting and Managing Workspace Members",
+    "topic": "users_workspace",
+    "summary": "Guidance for inviting new members, managing existing users, and handling workspace membership.",
+    "content": "To add a new workspace member, open the workspace member or user-management settings and start the invitation process. Enter the user's email address and select the appropriate role or access level before sending the invitation. If the user does not receive the invitation, verify the email address and check whether an invitation is already pending. Existing members can be reviewed from the same workspace settings, where authorized administrators can update roles or remove users when necessary. Make sure the person performing these actions has sufficient workspace administration permissions.",
+    "tags": [
+      "users_workspace",
+      "invite member",
+      "add user",
+      "workspace member",
+      "remove member",
+      "user management"
+    ]
+  },
+  {
+    "article_id": "KB-023",
+    "title": "Managing Roles and Permissions",
+    "topic": "users_workspace",
+    "summary": "Guidance for assigning workspace roles, changing permissions, and controlling user access levels.",
+    "content": "Workspace roles determine which features and resources a user can access or modify. To change a user's permissions, open the workspace member settings, select the user, and review the available roles or permission levels. Assign only the access required for the user's responsibilities. If a user cannot perform an expected action, verify both their workspace membership and assigned role before investigating other causes. Permission changes may require the user to reload or sign in again before the updated access is reflected.",
+    "tags": [
+      "users_workspace",
+      "roles",
+      "permissions",
+      "user access",
+      "workspace permissions",
+      "access level"
+    ]
+  },
+  {
+    "article_id": "KB-024",
+    "title": "Troubleshooting Workspace Access",
+    "topic": "users_workspace",
+    "summary": "Troubleshooting steps for users who cannot access a workspace, feature, or resource they are expected to use.",
+    "content": "If a user cannot access a workspace, first confirm that they are a current workspace member and that they are signing in with the email address associated with the invitation or account. Check whether their invitation is still pending and resend it if necessary. If the user can enter the workspace but cannot access a specific feature or resource, review their assigned role and permissions. Confirm that the requested feature is available for the workspace and that any required account or subscription settings are active. After membership or permission changes, ask the user to reload the application or sign in again and verify access.",
+    "tags": [
+      "users_workspace",
+      "workspace access",
+      "cannot access workspace",
+      "permissions",
+      "pending invitation",
+      "user access"
+    ]
+  }
+]
