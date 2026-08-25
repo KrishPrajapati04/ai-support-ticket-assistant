@@ -172,6 +172,7 @@ def _format_results(
             "title": article["title"],
             "topic": article["topic"],
             "summary": article["summary"],
+            "content": article["content"],
             "score": score,
         })
 
@@ -291,6 +292,7 @@ def _retrieve_articles_category_aware(
     query: str,
     top_k: int,
     use_faiss_global_fallback: bool,
+    category_result: dict | None = None,
 ) -> dict:
     query = _validate_inputs(
         query,
@@ -301,9 +303,10 @@ def _retrieve_articles_category_aware(
         _load_retrieval_data()
     )
 
-    category_result = predict_category(
-        query
-    )
+    if category_result is None:
+        category_result = predict_category(
+            query
+        )
 
     predicted_category = category_result[
         "category"
@@ -379,6 +382,7 @@ def retrieve_articles_category_aware(
 def retrieve_articles_category_aware_faiss(
     query: str,
     top_k: int = 3,
+    category_result: dict | None = None,
 ) -> dict:
     """Use NumPy category filtering with FAISS global fallback."""
 
@@ -386,4 +390,5 @@ def retrieve_articles_category_aware_faiss(
         query,
         top_k,
         use_faiss_global_fallback=True,
+        category_result=category_result,
     )

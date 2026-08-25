@@ -28,18 +28,21 @@ def fake_retrieval_data(monkeypatch):
             "title": "Creating Alerts",
             "topic": "alerts",
             "summary": "Create an alert.",
+            "content": "Choose a metric and alert threshold.",
         },
         "KB-007": {
             "article_id": "KB-007",
             "title": "Resolving Duplicate Charges",
             "topic": "billing",
             "summary": "Resolve a duplicate charge.",
+            "content": "Compare both billing transactions.",
         },
         "KB-008": {
             "article_id": "KB-008",
             "title": "Downloading Invoices",
             "topic": "billing",
             "summary": "Download an invoice.",
+            "content": "Open billing history to download an invoice.",
         },
     }
 
@@ -182,6 +185,33 @@ def test_confident_faiss_hybrid_keeps_numpy_category_filter(
     )
 
 
+def test_faiss_hybrid_accepts_precomputed_category(
+    fake_retrieval_data,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        semantic_retriever,
+        "predict_category",
+        lambda query: pytest.fail(
+            "category should not be predicted twice"
+        ),
+    )
+
+    result = (
+        semantic_retriever
+        .retrieve_articles_category_aware_faiss(
+            "Confident billing ticket.",
+            category_result={
+                "category": "billing",
+                "confidence": 0.90,
+                "needs_review": False,
+            },
+        )
+    )
+
+    assert result["search_mode"] == "category_filtered"
+
+
 def test_confident_category_uses_category_filter(
     fake_retrieval_data,
     monkeypatch,
@@ -297,6 +327,7 @@ def test_hybrid_result_contains_required_metadata(
         "title",
         "topic",
         "summary",
+        "content",
         "score",
     } <= result["results"][0].keys()
 
