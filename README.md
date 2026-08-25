@@ -29,7 +29,7 @@ TF-IDF Vectorization
 Balanced Logistic Regression
     ↓
 Topic Prediction + Confidence
-
+```
 
 The TF-IDF vectorizer uses up to 10,000 unigram and bigram features.
 
@@ -88,6 +88,7 @@ TF-IDF Vectorization
 Balanced Logistic Regression
     ↓
 Priority Prediction + Confidence
+```
 
 The priority classifier uses a separate TF-IDF vectorizer with up to
 10,000 unigram and bigram features.
@@ -135,3 +136,56 @@ below the current 60% confidence threshold for human review.
 Note: The current dataset is synthetic and highly structured.
 Performance on real-world support-ticket data may be lower and would
 require additional validation.
+
+### Semantic Knowledge-Base Retrieval
+
+The project includes semantic retrieval over a demonstration knowledge base
+of 24 curated support articles. Article titles, summaries, content, and tags
+are converted into embeddings with
+`sentence-transformers/all-MiniLM-L6-v2`. Each embedding has 384 dimensions.
+
+Article embeddings are normalized, generated ahead of time, and persisted in
+`artifacts/retrieval/kb_embeddings.npy`. The matching article IDs are stored in
+exact row order in `artifacts/retrieval/kb_article_ids.json`, allowing every
+retrieved embedding row to resolve back to its article metadata.
+
+At runtime, only the incoming query is embedded and normalized. Retrieval uses
+dot-product similarity, which is equivalent to cosine similarity for normalized
+vectors. Two retrieval modes are available:
+
+- **Global retrieval:** searches all knowledge-base articles.
+- **Confidence-aware hybrid retrieval:** searches only the predicted category
+  when the category classifier does not require review. Low-confidence category
+  predictions use global retrieval as a fallback so an uncertain category does
+  not exclude the correct article.
+
+#### Retrieval Evaluation
+
+The production retriever reproduces the notebook evaluation results:
+
+| Evaluation | Top-1 | Top-3 |
+| --- | ---: | ---: |
+| Global semantic retrieval | 16/16 | 16/16 |
+| Confidence-aware hybrid retrieval | 16/16 | 16/16 |
+
+On the same queries, the category classifier was correct for 12/16 queries.
+Seven queries were below the confidence threshold, and `needs_review` caught
+all four incorrect category predictions.
+
+These results come from a small, curated evaluation of 16 paraphrased queries
+against a 24-article demonstration knowledge base. They should not be
+interpreted as production-level accuracy. FAISS indexing and RAG response
+generation are not implemented.
+
+#### Useful Commands
+
+```bash
+# Build or refresh the persisted article embeddings
+python -m src.retrieval.build_embeddings
+
+# Run the real-model retrieval evaluation
+python -m src.retrieval.evaluate_retrieval
+
+# Run the full test suite
+python -m pytest -v
+```
