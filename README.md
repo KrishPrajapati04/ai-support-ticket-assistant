@@ -6,7 +6,39 @@ and generating grounded support-response suggestions.
 
 ## Status
 
-Project currently under development.
+Project currently under development. A local Streamlit application is available
+for the completed triage, retrieval, and response-generation workflow.
+
+## Run the Streamlit App
+
+Create and activate a Python virtual environment, install the dependencies,
+and configure the project-root `.env` file from `.env.example`:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Set `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` in `.env`. The API key is used
+only by the existing OpenRouter client and is never displayed by the app.
+
+The visible workflow is:
+
+```text
+Ticket -> triage -> knowledge retrieval -> AI suggested response -> sources
+       -> human-review signal
+```
+
+The interface includes synthetic example tickets, category and priority model
+confidence, review flags, retrieval details, structured KB sources, and a
+suggested response draft. If OpenRouter is unavailable or not configured,
+triage and retrieval remain visible while generation is reported as unavailable.
+
+The training dataset is synthetic and the 24-article knowledge base is a
+curated demonstration resource. Generated responses are drafts, not final
+answers; human review remains important. Availability of OpenRouter free models
+can vary. This command runs the app locally and does not represent a completed
+deployment.
 
 ## Current Progress
 
@@ -240,5 +272,5 @@ python -m src.rag.demo
 Limitations remain: the training data is synthetic, the KB contains only 24
 curated demonstration articles, and free OpenRouter model availability and
 behavior can vary. Grounding reduces hallucination risk but cannot guarantee
-zero hallucinations, so human review remains important. A user interface and
-deployment are not implemented yet.
+zero hallucinations, so human review remains important. Deployment is not
+implemented yet.
