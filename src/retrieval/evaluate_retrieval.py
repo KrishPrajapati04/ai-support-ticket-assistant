@@ -1,10 +1,13 @@
 import json
 from collections import Counter
 
+import numpy as np
+
 from src.retrieval.article_text import DEFAULT_KB_PATH
 from src.retrieval.semantic_retriever import (
     retrieve_articles,
     retrieve_articles_category_aware,
+    retrieve_articles_faiss,
 )
 
 
@@ -190,6 +193,8 @@ def evaluate_retrieval() -> dict:
     }
 
     global_rows = []
+    faiss_rows = []
+    parity_rows = []
     hybrid_rows = []
     category_rows = []
 
@@ -210,6 +215,10 @@ def evaluate_retrieval() -> dict:
             result["article_id"]
             for result in global_results
         ]
+        global_scores = [
+            result["score"]
+            for result in global_results
+        ]
 
         global_rows.append({
             "query": query,
@@ -217,6 +226,55 @@ def evaluate_retrieval() -> dict:
             "retrieved_article_ids": global_ids,
             "top_1_correct": global_ids[0] == expected_id,
             "top_3_correct": expected_id in global_ids,
+        })
+
+        faiss_results = retrieve_articles_faiss(
+            query,
+            top_k=3,
+        )
+        faiss_ids = [
+            result["article_id"]
+            for result in faiss_results
+        ]
+        faiss_scores = [
+            result["score"]
+            for result in faiss_results
+        ]
+
+        faiss_rows.append({
+            "query": query,
+            "expected_article_id": expected_id,
+            "retrieved_article_ids": faiss_ids,
+            "top_1_correct": faiss_ids[0] == expected_id,
+            "top_3_correct": expected_id in faiss_ids,
+        })
+
+        score_differences = [
+            abs(numpy_score - faiss_score)
+            for numpy_score, faiss_score in zip(
+                global_scores,
+                faiss_scores,
+            )
+        ]
+
+        parity_rows.append({
+            "query": query,
+            "numpy_article_ids": global_ids,
+            "faiss_article_ids": faiss_ids,
+            "top_1_id_match": global_ids[0] == faiss_ids[0],
+            "top_3_order_match": global_ids == faiss_ids,
+            "scores_close": bool(
+                np.allclose(
+                    global_scores,
+                    faiss_scores,
+                    rtol=1e-6,
+                    atol=1e-6,
+                )
+            ),
+            "maximum_score_difference": max(
+                score_differences,
+                default=0.0,
+            ),
         })
 
         hybrid_result = (
@@ -260,8 +318,47 @@ def evaluate_retrieval() -> dict:
     global_metrics = _summarize_retrieval(
         global_rows
     )
+    faiss_metrics = _summarize_retrieval(
+        faiss_rows
+    )
     hybrid_metrics = _summarize_retrieval(
         hybrid_rows
+    )
+
+    parity_metrics = {
+        "total_queries": len(parity_rows),
+        "top_1_id_matches": sum(
+            row["top_1_id_match"]
+            for row in parity_rows
+        ),
+        "top_3_order_matches": sum(
+            row["top_3_order_match"]
+            for row in parity_rows
+        ),
+        "scores_close_count": sum(
+            row["scores_close"]
+            for row in parity_rows
+        ),
+        "maximum_score_difference": max(
+            row["maximum_score_difference"]
+            for row in parity_rows
+        ),
+        "score_tolerance": {
+            "relative": 1e-6,
+            "absolute": 1e-6,
+        },
+        "mismatches": [
+            row
+            for row in parity_rows
+            if not (
+                row["top_1_id_match"]
+                and row["top_3_order_match"]
+                and row["scores_close"]
+            )
+        ],
+    }
+    parity_metrics["all_queries_match"] = (
+        not parity_metrics["mismatches"]
     )
 
     search_mode_counts = Counter(
@@ -358,6 +455,8 @@ def evaluate_retrieval() -> dict:
     return {
         "category": category_metrics,
         "global_retrieval": global_metrics,
+        "faiss_global_retrieval": faiss_metrics,
+        "numpy_faiss_parity": parity_metrics,
         "hybrid_retrieval": hybrid_metrics,
         "notebook_comparison": {
             "matches": not differences,

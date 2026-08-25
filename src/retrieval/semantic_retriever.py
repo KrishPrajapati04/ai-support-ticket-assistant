@@ -6,6 +6,7 @@ import numpy as np
 from src.models.category_predictor import predict_category
 from src.retrieval.article_text import DEFAULT_KB_PATH
 from src.retrieval.embedding_store import load_embedding_store
+from src.retrieval.faiss_index import load_faiss_index
 
 
 MODEL_NAME = (
@@ -146,9 +147,23 @@ def _rank_articles(
         reverse=True,
     )
 
+    return _format_results(
+        scored_indices[:top_k],
+        article_ids,
+        article_lookup,
+    )
+
+
+def _format_results(
+    scored_indices: list[tuple[int, float]],
+    article_ids: list[str],
+    article_lookup: dict[str, dict],
+) -> list[dict]:
+    """Map scored embedding rows to the shared retrieval result format."""
+
     results = []
 
-    for index, score in scored_indices[:top_k]:
+    for index, score in scored_indices:
         article_id = article_ids[index]
         article = article_lookup[article_id]
 
@@ -161,6 +176,62 @@ def _rank_articles(
         })
 
     return results
+
+
+def _search_faiss(
+    query: str,
+    top_k: int,
+    embeddings: np.ndarray,
+    article_ids: list[str],
+    article_lookup: dict[str, dict],
+) -> list[dict]:
+    """Search the persisted exact FAISS index."""
+
+    query_embedding = _encode_query(
+        query,
+        expected_dimension=embeddings.shape[1],
+    )
+
+    index = load_faiss_index()
+
+    if index.d != embeddings.shape[1]:
+        raise ValueError(
+            "FAISS index dimension does not match KB embeddings"
+        )
+
+    if index.ntotal != len(article_ids):
+        raise ValueError(
+            "FAISS index vector count does not match article IDs"
+        )
+
+    query_matrix = np.ascontiguousarray(
+        query_embedding.reshape(1, -1),
+        dtype=np.float32,
+    )
+    result_count = min(
+        top_k,
+        index.ntotal,
+    )
+
+    scores, row_indices = index.search(
+        query_matrix,
+        result_count,
+    )
+
+    scored_indices = [
+        (int(row_index), float(score))
+        for row_index, score in zip(
+            row_indices[0],
+            scores[0],
+        )
+        if row_index >= 0
+    ]
+
+    return _format_results(
+        scored_indices,
+        article_ids,
+        article_lookup,
+    )
 
 
 def retrieve_articles(
@@ -192,12 +263,35 @@ def retrieve_articles(
     )
 
 
-def retrieve_articles_category_aware(
+def retrieve_articles_faiss(
     query: str,
     top_k: int = 3,
-) -> dict:
-    """Retrieve articles using category filtering with global fallback."""
+) -> list[dict]:
+    """Retrieve globally with the persisted exact FAISS index."""
 
+    query = _validate_inputs(
+        query,
+        top_k,
+    )
+
+    embeddings, article_ids, article_lookup = (
+        _load_retrieval_data()
+    )
+
+    return _search_faiss(
+        query,
+        top_k,
+        embeddings,
+        article_ids,
+        article_lookup,
+    )
+
+
+def _retrieve_articles_category_aware(
+    query: str,
+    top_k: int,
+    use_faiss_global_fallback: bool,
+) -> dict:
     query = _validate_inputs(
         query,
         top_k,
@@ -219,10 +313,28 @@ def retrieve_articles_category_aware(
     ]
 
     if category_needs_review:
-        candidate_indices = list(
-            range(len(article_ids))
-        )
         search_mode = "global_fallback"
+
+        if use_faiss_global_fallback:
+            results = _search_faiss(
+                query,
+                top_k,
+                embeddings,
+                article_ids,
+                article_lookup,
+            )
+        else:
+            candidate_indices = list(
+                range(len(article_ids))
+            )
+            results = _rank_articles(
+                query,
+                top_k,
+                candidate_indices,
+                embeddings,
+                article_ids,
+                article_lookup,
+            )
     else:
         candidate_indices = [
             index
@@ -231,15 +343,14 @@ def retrieve_articles_category_aware(
             == predicted_category
         ]
         search_mode = "category_filtered"
-
-    results = _rank_articles(
-        query,
-        top_k,
-        candidate_indices,
-        embeddings,
-        article_ids,
-        article_lookup,
-    )
+        results = _rank_articles(
+            query,
+            top_k,
+            candidate_indices,
+            embeddings,
+            article_ids,
+            article_lookup,
+        )
 
     return {
         "predicted_category": predicted_category,
@@ -250,3 +361,29 @@ def retrieve_articles_category_aware(
         "search_mode": search_mode,
         "results": results,
     }
+
+
+def retrieve_articles_category_aware(
+    query: str,
+    top_k: int = 3,
+) -> dict:
+    """Retrieve with NumPy category filtering and global fallback."""
+
+    return _retrieve_articles_category_aware(
+        query,
+        top_k,
+        use_faiss_global_fallback=False,
+    )
+
+
+def retrieve_articles_category_aware_faiss(
+    query: str,
+    top_k: int = 3,
+) -> dict:
+    """Use NumPy category filtering with FAISS global fallback."""
+
+    return _retrieve_articles_category_aware(
+        query,
+        top_k,
+        use_faiss_global_fallback=True,
+    )

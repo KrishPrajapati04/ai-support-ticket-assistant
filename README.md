@@ -151,7 +151,11 @@ retrieved embedding row to resolve back to its article metadata.
 
 At runtime, only the incoming query is embedded and normalized. Retrieval uses
 dot-product similarity, which is equivalent to cosine similarity for normalized
-vectors. Two retrieval modes are available:
+vectors. NumPy exact similarity search remains the transparent reference
+baseline. A persisted FAISS `IndexFlatIP` provides the vector-index
+implementation and performs the same exact, non-approximate search.
+
+Two retrieval modes are available:
 
 - **Global retrieval:** searches all knowledge-base articles.
 - **Confidence-aware hybrid retrieval:** searches only the predicted category
@@ -165,8 +169,14 @@ The production retriever reproduces the notebook evaluation results:
 
 | Evaluation | Top-1 | Top-3 |
 | --- | ---: | ---: |
-| Global semantic retrieval | 16/16 | 16/16 |
+| NumPy global retrieval | 16/16 | 16/16 |
+| FAISS `IndexFlatIP` global retrieval | 16/16 | 16/16 |
 | Confidence-aware hybrid retrieval | 16/16 | 16/16 |
+
+FAISS and NumPy were verified to return the same Top-1 IDs, ordered Top-3 IDs,
+and numerically equivalent scores across all 16 evaluation queries. FAISS is
+not needed for speed with only 24 articles; it demonstrates the vector-index
+architecture used when scaling to a larger knowledge base.
 
 On the same queries, the category classifier was correct for 12/16 queries.
 Seven queries were below the confidence threshold, and `needs_review` caught
@@ -174,8 +184,9 @@ all four incorrect category predictions.
 
 These results come from a small, curated evaluation of 16 paraphrased queries
 against a 24-article demonstration knowledge base. They should not be
-interpreted as production-level accuracy. FAISS indexing and RAG response
-generation are not implemented.
+interpreted as production-level accuracy. Approximate FAISS indexes such as
+IVF, HNSW, and PQ are not implemented. RAG response generation is also not
+implemented.
 
 #### Useful Commands
 
@@ -183,7 +194,10 @@ generation are not implemented.
 # Build or refresh the persisted article embeddings
 python -m src.retrieval.build_embeddings
 
-# Run the real-model retrieval evaluation
+# Build the exact FAISS index from persisted embeddings
+python -m src.retrieval.build_faiss_index
+
+# Compare NumPy and FAISS with the real-model retrieval evaluation
 python -m src.retrieval.evaluate_retrieval
 
 # Run the full test suite

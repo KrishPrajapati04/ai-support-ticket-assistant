@@ -26,6 +26,7 @@ defusedxml==0.7.1
 dill==0.4.1
 executing==2.2.1
 fastjsonschema==2.22.2
+faiss-cpu==1.15.0
 filelock==3.32.3
 fonttools==4.63.0
 fqdn==1.5.1
