@@ -2,7 +2,9 @@
 
 import streamlit as st
 
+from src.feedback import build_feedback_payload, submit_feedback
 from src.rag.assistant import generate_support_assistance
+from src.ui.feedback_state import ensure_feedback_state, start_feedback_for_new_result
 from src.ui.helpers import build_view_model
 
 
@@ -13,6 +15,22 @@ EXAMPLE_TICKETS = {
     "Connector — Salesforce sync": "Our Salesforce connector stopped syncing new records this morning.",
     "Alerts — notifications missing": "The alert rule is enabled, but no notification is being sent.",
     "Workspace — editing access": "A teammate can view the workspace but cannot edit the dashboard.",
+}
+CATEGORY_OPTIONS = [
+    "alerts",
+    "attribution",
+    "billing",
+    "connectors",
+    "dashboards",
+    "northstar",
+    "reports",
+    "users_workspace",
+]
+PRIORITY_OPTIONS = ["low", "medium", "high", "critical"]
+FEEDBACK_RATINGS = {
+    "Accurate": "accurate",
+    "Partially accurate": "partially_accurate",
+    "Incorrect": "incorrect",
 }
 
 
@@ -83,6 +101,78 @@ def _render_system_details(view: dict) -> None:
         st.write("Generation status:", view["generation_status"].title())
 
 
+def _render_feedback(result: dict) -> None:
+    st.divider()
+    st.subheader("Help improve this assistant")
+    if st.session_state.get("feedback_submitted", False):
+        st.success("Feedback submitted.")
+        st.caption("Thanks — your feedback has been recorded for review.")
+        return
+
+    result_id = ensure_feedback_state(st.session_state)
+    rating_label = st.radio(
+        "Was this result useful/correct?",
+        FEEDBACK_RATINGS,
+        horizontal=True,
+        key=f"feedback_rating_{result_id}",
+    )
+    rating = FEEDBACK_RATINGS[rating_label]
+    needs_correction = rating in {"partially_accurate", "incorrect"}
+
+    with st.form(f"feedback_form_{result_id}"):
+        suggested_category = None
+        suggested_priority = None
+        if needs_correction:
+            left, right = st.columns(2)
+            category_label = left.selectbox(
+                "Suggested category (optional)",
+                ["No suggestion", *CATEGORY_OPTIONS],
+                format_func=lambda value: value.replace("_", " ").title(),
+            )
+            priority_label = right.selectbox(
+                "Suggested priority (optional)",
+                ["No suggestion", *PRIORITY_OPTIONS],
+                format_func=str.title,
+            )
+            suggested_category = None if category_label == "No suggestion" else category_label
+            suggested_priority = None if priority_label == "No suggestion" else priority_label
+
+        comment = st.text_area(
+            "Optional comments",
+            max_chars=1000,
+            placeholder="The category is correct, but this should be medium priority.",
+        )
+        st.caption(
+            "Feedback is stored for project evaluation and may be reviewed manually. "
+            "Do not include personal or sensitive information."
+        )
+        submitted = st.form_submit_button("Submit feedback", type="primary")
+
+    if submitted:
+        try:
+            payload = build_feedback_payload(
+                result=result,
+                result_id=result_id,
+                feedback_rating=rating,
+                user_suggested_category=suggested_category,
+                user_suggested_priority=suggested_priority,
+                user_comment=comment,
+            )
+            storage_result = submit_feedback(payload)
+        except ValueError:
+            st.error("Please check the feedback values and try again.")
+            return
+
+        if storage_result["success"]:
+            st.session_state.feedback_submitted = True
+            st.success("Thanks — your feedback has been recorded for review.")
+            st.rerun()
+        elif storage_result["reason"] == "configuration":
+            st.warning("Feedback storage is currently unavailable.")
+        else:
+            st.error("Feedback could not be saved right now. Please try again later.")
+
+
 def main() -> None:
     st.set_page_config(page_title="Support Ticket Assistant", page_icon="🎫", layout="wide")
     st.title("AI Support Ticket Triage & Knowledge Assistant")
@@ -107,6 +197,7 @@ def main() -> None:
         try:
             with st.spinner("Analyzing ticket and retrieving guidance..."):
                 st.session_state.assistant_result = generate_support_assistance(ticket_text, top_k=3)
+                start_feedback_for_new_result(st.session_state)
         except (TypeError, ValueError):
             st.error("Enter a valid support ticket before running analysis.")
         except Exception:
@@ -123,6 +214,7 @@ def main() -> None:
         _render_response(view)
         _render_sources(view)
         _render_system_details(view)
+        _render_feedback(result)
 
 
 if __name__ == "__main__":
