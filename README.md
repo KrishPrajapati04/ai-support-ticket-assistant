@@ -282,6 +282,13 @@ OPENROUTER_MODEL=openrouter/free
 
 Never commit `.env` or API credentials.
 
+For persistent feedback storage, also configure:
+
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_ANON_KEY=your_insert_only_anon_key
+```
+
 ### 5. Run the application
 
 ```bash
@@ -297,6 +304,24 @@ python -m pytest -q
 ```
 
 The test suite is designed so normal automated tests do not make real OpenRouter requests.
+
+---
+
+## User Feedback
+
+After an analysis, users can rate the result as accurate, partially accurate,
+or incorrect. Partial and incorrect ratings can include optional suggested
+category and priority values plus a short comment.
+
+Feedback is inserted into Supabase with a `pending` review status. User
+suggestions are unverified and do **not** automatically retrain or update either
+classifier. Records must be reviewed manually before they could be considered
+for any future training work.
+
+Create the table and its insert-only Row Level Security policy by running
+[`docs/supabase_feedback_schema.sql`](docs/supabase_feedback_schema.sql) in the
+Supabase SQL editor. Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` locally or
+as Streamlit Community Cloud secrets. Do not use a service-role key in the app.
 
 ---
 
